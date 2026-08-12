@@ -7,6 +7,7 @@ import {
 } from '../services/product/product-image.service';
 import { ApiError } from '../utils/ApiError';
 import { sendSuccess } from '../utils/apiResponse';
+import { getRouteParam } from '../utils/routeParam';
 
 function boolField(value: unknown) {
   if (value === true || value === 'true' || value === '1') return true;
@@ -16,7 +17,7 @@ function boolField(value: unknown) {
 
 export async function upload(req: Request, res: Response) {
   if (!req.file) throw new ApiError(400, 'Image file is required');
-  const image = await uploadProductImage(req.params.id, req.file, {
+  const image = await uploadProductImage(getRouteParam(req.params.id), req.file, {
     altText: typeof req.body.altText === 'string' ? req.body.altText : undefined,
     isPrimary: boolField(req.body.isPrimary),
   });
@@ -24,16 +25,16 @@ export async function upload(req: Request, res: Response) {
 }
 
 export async function addUrl(req: Request, res: Response) {
-  const image = await addProductImageUrl(req.params.id, req.body.url, req.body);
+  const image = await addProductImageUrl(getRouteParam(req.params.id), req.body.url, req.body);
   return sendSuccess(res, 201, 'Product image added successfully', image);
 }
 
 export async function update(req: Request, res: Response) {
-  const image = await updateProductImage(req.params.id, req.params.imageId, req.body);
+  const image = await updateProductImage(getRouteParam(req.params.id), getRouteParam(req.params.imageId, 'imageId'), req.body);
   return sendSuccess(res, 200, 'Product image updated successfully', image);
 }
 
 export async function remove(req: Request, res: Response) {
-  const result = await softDeleteProductImage(req.params.id, req.params.imageId);
+  const result = await softDeleteProductImage(getRouteParam(req.params.id), getRouteParam(req.params.imageId, 'imageId'));
   return sendSuccess(res, 200, 'Product image deleted successfully', result);
 }

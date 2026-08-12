@@ -7,6 +7,7 @@ import {
   updateCategory,
 } from '../services/category/category.service';
 import { sendSuccess } from '../utils/apiResponse';
+import { getRouteParam } from '../utils/routeParam';
 
 export async function create(req: Request, res: Response) {
   const category = await createCategory(req.body);
@@ -19,16 +20,16 @@ export async function getAll(req: Request, res: Response) {
 }
 
 export async function getById(req: Request, res: Response) {
-  const category = await getCategoryById(req.params.id);
+  const category = await getCategoryById(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Category retrieved successfully', category);
 }
 
 export async function update(req: Request, res: Response) {
-  const category = await updateCategory(req.params.id, req.body);
+  const category = await updateCategory(getRouteParam(req.params.id), req.body);
   return sendSuccess(res, 200, 'Category updated successfully', category);
 }
 
 export async function remove(req: Request, res: Response) {
-  const category = await softDeleteCategory(req.params.id);
+  const category = await softDeleteCategory(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Category deleted successfully', category);
 }

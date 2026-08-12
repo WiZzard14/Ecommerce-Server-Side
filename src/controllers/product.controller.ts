@@ -7,6 +7,7 @@ import {
   updateProduct,
 } from '../services/product/product.service';
 import { sendSuccess } from '../utils/apiResponse';
+import { getRouteParam } from '../utils/routeParam';
 
 export async function create(req: Request, res: Response) {
   const product = await createProduct(req.body);
@@ -19,16 +20,16 @@ export async function getAll(req: Request, res: Response) {
 }
 
 export async function getById(req: Request, res: Response) {
-  const product = await getProductById(req.params.id);
+  const product = await getProductById(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Product retrieved successfully', product);
 }
 
 export async function update(req: Request, res: Response) {
-  const product = await updateProduct(req.params.id, req.body);
+  const product = await updateProduct(getRouteParam(req.params.id), req.body);
   return sendSuccess(res, 200, 'Product updated successfully', product);
 }
 
 export async function remove(req: Request, res: Response) {
-  const product = await softDeleteProduct(req.params.id);
+  const product = await softDeleteProduct(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Product deleted successfully', product);
 }

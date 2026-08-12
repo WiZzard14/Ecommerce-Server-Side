@@ -9,6 +9,7 @@ import {
   updateReview,
 } from '../services/review/review.service';
 import { sendSuccess } from '../utils/apiResponse';
+import { getRouteParam } from '../utils/routeParam';
 
 export async function create(req: Request, res: Response) {
   const review = await createReview(req.authUser!.id, req.body);
@@ -26,18 +27,18 @@ export async function getAllAdmin(req: Request, res: Response) {
 }
 
 export async function getById(req: Request, res: Response) {
-  const review = await getReviewById(req.params.id);
+  const review = await getReviewById(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Review retrieved successfully', review);
 }
 
 export async function getByIdAdmin(req: Request, res: Response) {
-  const review = await getReviewByIdForAdmin(req.params.id);
+  const review = await getReviewByIdForAdmin(getRouteParam(req.params.id));
   return sendSuccess(res, 200, 'Admin review retrieved successfully', review);
 }
 
 export async function update(req: Request, res: Response) {
   const review = await updateReview(
-    req.params.id,
+    getRouteParam(req.params.id),
     { id: req.authUser!.id, role: req.authUser!.role },
     req.body,
   );
@@ -45,7 +46,7 @@ export async function update(req: Request, res: Response) {
 }
 
 export async function remove(req: Request, res: Response) {
-  const review = await softDeleteReview(req.params.id, {
+  const review = await softDeleteReview(getRouteParam(req.params.id), {
     id: req.authUser!.id,
     role: req.authUser!.role,
   });

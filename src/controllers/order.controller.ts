@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { createOrder, getOrderById, getOrders, softDeleteOrder, updateOrder } from '../services/order/order.service';
 import { sendSuccess } from '../utils/apiResponse';
+import { getRouteParam } from '../utils/routeParam';
 
 function actor(req: Request) {
   return { id: req.authUser!.id, role: req.authUser!.role };
@@ -17,16 +18,16 @@ export async function getAll(req: Request, res: Response) {
 }
 
 export async function getById(req: Request, res: Response) {
-  const order = await getOrderById(req.params.id, actor(req));
+  const order = await getOrderById(getRouteParam(req.params.id), actor(req));
   return sendSuccess(res, 200, 'Order retrieved successfully', order);
 }
 
 export async function update(req: Request, res: Response) {
-  const order = await updateOrder(req.params.id, actor(req), req.body);
+  const order = await updateOrder(getRouteParam(req.params.id), actor(req), req.body);
   return sendSuccess(res, 200, 'Order updated successfully', order);
 }
 
 export async function remove(req: Request, res: Response) {
-  const order = await softDeleteOrder(req.params.id, actor(req));
+  const order = await softDeleteOrder(getRouteParam(req.params.id), actor(req));
   return sendSuccess(res, 200, 'Order deleted successfully', order);
 }

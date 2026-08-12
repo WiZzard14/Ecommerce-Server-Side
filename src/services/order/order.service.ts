@@ -181,7 +181,11 @@ export async function updateOrder(id: string, actor: Actor, input: UpdateOrderIn
 
 export async function softDeleteOrder(id: string, actor: Actor) {
   const order = await getOrderById(id, actor);
-  const shouldRestoreInventory = [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.PROCESSING].includes(order.status);
+  const shouldRestoreInventory = new Set<OrderStatus>([
+    OrderStatus.PENDING,
+    OrderStatus.CONFIRMED,
+    OrderStatus.PROCESSING,
+  ]).has(order.status);
   const deletedAt = new Date();
 
   return prisma.$transaction(async (tx) => {
