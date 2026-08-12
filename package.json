@@ -20,7 +20,7 @@
     "prisma:seed": "tsx prisma/seed.ts",
     "db:check": "prisma migrate status",
     "db:setup": "prisma generate && prisma migrate deploy && tsx prisma/seed-dev.ts",
-    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/bootstrap-admin.ts && tsc --noEmit",
+    "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts && tsx prisma/bootstrap-admin.ts && tsc --noEmit",
     "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts"
   },
   "engines": {

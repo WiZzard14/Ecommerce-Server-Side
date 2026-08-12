@@ -53,6 +53,14 @@ app.use(
   }),
 );
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Ecommerce API is running',
+    data: { health: '/health', api: '/api' },
+  });
+});
+
 app.get('/health', (_req, res) => {
   res.status(200).json({
     success: true,

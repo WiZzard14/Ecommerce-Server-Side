@@ -1,0 +1,32 @@
+SERVER - FINAL VERCEL FIX
+
+Keep your existing Vercel environment variables:
+NODE_ENV=production
+DATABASE_URL=...
+DIRECT_URL=...
+JWT_SECRET=...
+JWT_EXPIRES_IN=7d
+BCRYPT_SALT_ROUNDS=12
+CORS_ORIGIN=<your frontend origin>
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX=200
+SERVE_CLIENT=false
+
+Important changes in this fixed build:
+- Vercel build runs the idempotent demo seed after migrations.
+- Demo admin/customer/categories/products are created automatically.
+- Vercel HTTPS frontend/preview aliases are accepted by CORS in production.
+- Exact CORS_ORIGIN is still supported.
+- Express 5 route-param TypeScript errors are fixed.
+- OrderStatus TypeScript build error is fixed.
+- GET / now returns an API-running response.
+
+Demo accounts:
+Admin: admin@example.com / Admin123!
+Customer: customer@example.com / Customer123!
+
+Deploy:
+1) Replace the files in your Ecommerce-Server-Side GitHub repo with this folder's contents.
+2) Commit + push to main.
+3) Vercel redeploys; build should run migrations + seed.
+4) After deploy, open /health and /api/products.

@@ -35,12 +35,48 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+function normalizeOrigin(origin: string) {
+  return origin.trim().replace(/\/+$/, '');
+}
+
 export const allowedOrigins = env.CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim())
+  .map(normalizeOrigin)
   .filter(Boolean);
+
+function wildcardOriginMatches(pattern: string, origin: string) {
+  if (!pattern.includes('*')) return pattern === origin;
+
+  const escaped = pattern
+    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*/g, '[^.]+');
+
+  return new RegExp(`^${escaped}$`, 'i').test(origin);
+}
+
+function isVercelFrontend(origin: string) {
+  const runningOnVercel = process.env.VERCEL === '1';
+  if (env.NODE_ENV !== 'production' && !runningOnVercel) return false;
+
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' && url.hostname.endsWith('.vercel.app');
+  } catch {
+    return false;
+  }
+}
 
 export function isOriginAllowed(origin?: string) {
   if (!origin) return true;
+
+  const normalized = normalizeOrigin(origin);
+
   if (allowedOrigins.includes('*')) return true;
-  return allowedOrigins.includes(origin);
+  if (allowedOrigins.some((pattern) => wildcardOriginMatches(pattern, normalized))) return true;
+
+  // Keep Vercel production and preview aliases working even when an alias changes.
+  // Protected endpoints use Bearer JWT authorization, not cross-site session cookies.
+  if (isVercelFrontend(normalized)) return true;
+
+  return false;
 }
