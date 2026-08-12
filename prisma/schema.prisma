@@ -1,0 +1,204 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum CategoryStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderItemStatus {
+  ACTIVE
+  CANCELLED
+}
+
+model User {
+  id        String     @id @default(uuid()) @db.Uuid
+  name      String     @db.VarChar(100)
+  email     String     @unique @db.VarChar(191)
+  password  String     @db.VarChar(255)
+  phone     String?    @db.VarChar(30)
+  avatarUrl String?    @db.VarChar(500)
+  role      UserRole   @default(USER)
+  status    UserStatus @default(ACTIVE)
+  isDeleted Boolean    @default(false)
+  deletedAt DateTime?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  reviews Review[]
+  orders  Order[]
+
+  @@index([role, status])
+  @@index([isDeleted])
+  @@map("users")
+}
+
+model Category {
+  id          String         @id @default(uuid()) @db.Uuid
+  name        String         @db.VarChar(120)
+  slug        String         @unique @db.VarChar(140)
+  description String?        @db.VarChar(1000)
+  status      CategoryStatus @default(ACTIVE)
+  isDeleted   Boolean        @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  products Product[]
+
+  @@index([status, isDeleted])
+  @@map("categories")
+}
+
+model Product {
+  id          String        @id @default(uuid()) @db.Uuid
+  name        String        @db.VarChar(180)
+  slug        String        @unique @db.VarChar(200)
+  description String        @db.Text
+  price       Decimal       @db.Decimal(12, 2)
+  stock       Int           @default(0)
+  imageUrl    String?       @db.VarChar(1000)
+  status      ProductStatus @default(DRAFT)
+  categoryId  String        @db.Uuid
+  isDeleted   Boolean       @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews    Review[]
+  orderItems OrderItem[]
+  images     ProductImage[]
+
+  @@index([categoryId])
+  @@index([status, isDeleted])
+  @@index([name])
+  @@map("products")
+}
+
+
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  url       String   @db.VarChar(1000)
+  pathname  String?  @db.VarChar(1000)
+  altText   String?  @db.VarChar(180)
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+  isDeleted Boolean  @default(false)
+  deletedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, isDeleted, sortOrder])
+  @@index([productId, isPrimary, isDeleted])
+  @@map("product_images")
+}
+
+model Review {
+  id        String       @id @default(uuid()) @db.Uuid
+  rating    Int
+  comment   String?      @db.VarChar(2000)
+  status    ReviewStatus @default(PENDING)
+  userId    String       @db.Uuid
+  productId String       @db.Uuid
+  isDeleted Boolean      @default(false)
+  deletedAt DateTime?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, productId])
+  @@index([productId, status])
+  @@index([userId])
+  @@index([isDeleted])
+  @@map("reviews")
+}
+
+model Order {
+  id              String      @id @default(uuid()) @db.Uuid
+  orderNumber     String      @unique @db.VarChar(40)
+  userId          String      @db.Uuid
+  status          OrderStatus @default(PENDING)
+  totalAmount     Decimal     @db.Decimal(12, 2)
+  shippingAddress String      @db.VarChar(500)
+  notes           String?     @db.VarChar(1000)
+  isDeleted       Boolean     @default(false)
+  deletedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+
+  @@index([userId, status])
+  @@index([createdAt])
+  @@index([isDeleted])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String          @id @default(uuid()) @db.Uuid
+  orderId   String          @db.Uuid
+  productId String          @db.Uuid
+  quantity  Int
+  unitPrice Decimal         @db.Decimal(12, 2)
+  subtotal  Decimal         @db.Decimal(12, 2)
+  status    OrderItemStatus @default(ACTIVE)
+  isDeleted Boolean         @default(false)
+  deletedAt DateTime?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, productId])
+  @@index([orderId])
+  @@index([productId])
+  @@index([status, isDeleted])
+  @@map("order_items")
+}
